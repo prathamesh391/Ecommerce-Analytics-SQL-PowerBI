@@ -1,128 +1,155 @@
-# Ecommerce-Analytics-SQL-PowerBI
-# E-commerce Analytics Project | Python, SQL Server & Power BI
+# E-commerce Analytics | SQL Server, Python & Power BI
 
 ## Project Overview
 
-This project focuses on analyzing e-commerce business data to identify sales trends, product performance, customer purchasing behaviour and customer retention opportunities.
+This project presents an end-to-end e-commerce analytics workflow using Python, Microsoft SQL Server, and Power BI. The objective is to analyze sales performance, customer purchasing behavior, retention, product performance, and customer segmentation to identify business trends and actionable insights.
 
-The project follows an end-to-end data analytics workflow, starting with data cleaning and exploratory data analysis in Python, followed by data validation and querying in Microsoft SQL Server (SSMS), and finally building interactive dashboards in Power BI.
+The project covers data quality assessment, data cleaning, exploratory data analysis (EDA), SQL-based analysis, and interactive dashboard development.
 
 ## Business Objectives
 
-- Analyze overall sales performance and revenue trends.
-- Identify seasonal patterns in sales.
+- Analyze sales performance and year-over-year trends.
+- Identify sales patterns and seasonality.
 - Evaluate product and category performance.
-- Understand customer purchasing behaviour and segmentation.
-- Measure customer retention across sales channels.
-- Identify dormant Marketplace customers and potential reactivation opportunities.
-- Generate actionable business recommendations.
+- Measure customer retention and repeat purchasing behavior.
+- Segment customers using RFM analysis.
+- Identify dormant and at-risk customer groups.
+- Develop data-driven recommendations to improve customer retention and business performance.
 
 ## Tools & Technologies
 
 - **Python:** Pandas, NumPy, Matplotlib, Seaborn
-- **SQL:** Microsoft SQL Server (SSMS)
-- **Power BI:** DAX, Data Visualization, Dashboard Development
-- **Excel:** Data inspection and validation
+- **SQL:** Microsoft SQL Server, SQL Server Management Studio (SSMS)
+- **Power BI:** DAX, Power Query, Data Visualization
+- **Jupyter Notebook:** Data quality assessment, validation, cleaning, and EDA
 
 ## Project Workflow
 
-### 1. Data Cleaning & Preparation – Python
+### 1. Data Quality Assessment & Cleaning — Python
 
-- Inspected datasets for missing values and duplicate records.
-- Handled missing values using appropriate data-cleaning techniques.
-- Standardized data types and formats.
-- Validated cleaned datasets before exporting them for SQL analysis.
+- Assessed data quality across six datasets.
+- Identified missing values, duplicate records, inconsistent data types, and data quality issues.
+- Applied appropriate cleaning and validation techniques.
+- Prepared cleaned datasets for further analysis.
 
-### 2. Exploratory Data Analysis – Python
+### 2. Exploratory Data Analysis — Python
 
-- Analyzed sales and revenue trends.
-- Evaluated customer purchasing patterns.
+- Analyzed sales trends and customer purchasing behavior.
+- Evaluated customer retention across sales channels.
 - Investigated product and category performance.
-- Analyzed customer retention across sales channels.
 - Performed customer segmentation using RFM analysis.
+- Identified dormant customers and purchasing patterns.
 
-### 3. SQL Analysis – Microsoft SQL Server
+### 3. SQL Analysis — Microsoft SQL Server
 
 - Imported cleaned datasets into SQL Server.
-- Validated table structures, record counts and data consistency.
-- Created SQL queries and analytical views.
-- Analyzed sales performance, customer retention and Marketplace customer behaviour.
-- Identified dormant customers and segmented them based on spending and purchase frequency.
+- Performed analytical queries to investigate sales, customer, product, and return performance.
+- Created SQL views for customer analytics.
+- Used SQL aggregations and analytical logic to generate business insights.
 
 ### 4. Power BI Dashboard Development
 
-Developed four interactive dashboard pages:
+Developed a Power BI report containing four analytical pages:
 
-1. **Sales Performance Dashboard** – Analyzes revenue, orders and overall sales performance.
-2. **Sales Seasonality Analysis** – Examines sales trends and seasonal patterns.
-3. **Product Performance Dashboard** – Evaluates product and category performance.
-4. **Customer Segmentation & Loyalty** – Analyzes customer segments, retention and dormant Marketplace customers.
+- **Sales Performance Dashboard:** Overall sales performance and key business metrics.
+- **Sales Seasonality Analysis:** Sales trends and comparisons across time periods.
+- **Product Performance Dashboard:** Product and category-level performance.
+- **Customer Segmentation & Loyalty:** Customer segments, purchasing behavior, and retention analysis.
 
 ## Key Business Findings
 
 ### Sales Performance
-- Delivered revenue increased by 6.24% in January–October 2026 compared with the same period in 2025.
-- Full-year revenue decreased by approximately 5.98% from 2024 to 2025.
+
+- Delivered revenue increased by **6.24%** from January–October 2025 to January–October 2026.
+- Full-year delivered revenue declined by approximately **5.98%** in 2025 compared with 2024.
 
 ### Customer Retention
-- Website repeat customer rate: 53.03%.
-- Mobile App repeat customer rate: 50.47%.
-- Marketplace repeat customer rate: 30.34%.
 
-Marketplace had the lowest repeat customer rate among the three channels.
+Repeat customer rates varied across sales channels:
+
+| Sales Channel | Repeat Customer Rate |
+|---|---:|
+| Website | 53.03% |
+| Mobile App | 50.47% |
+| Marketplace | 30.34% |
+
+Marketplace had the lowest observed repeat customer rate, indicating a potential customer retention challenge.
 
 ### Marketplace Customer Analysis
-- Total Marketplace customers: 567.
-- Dormant customers: 451 (79.54%).
-- Dormant one-time buyers: 329 (72.95% of dormant customers).
-- Dormant repeat buyers: 121 (26.83% of dormant customers).
 
-### Dormant Customer Revenue Contribution
-- High-Spending Repeat Buyers: approximately ₹62.21 lakh.
-- High-Spending One-Time Buyers: approximately ₹54.22 lakh.
+Among 567 Marketplace customers:
 
-These customer groups represent potential opportunities for targeted reactivation and retention strategies.
+- 61 were classified as Active (10.76%).
+- 55 were classified as At Risk (9.70%).
+- 451 were classified as Dormant (79.54%).
+
+Dormant customer analysis identified:
+
+- 329 one-time buyers (72.95%).
+- 121 repeat buyers (26.83%).
+- One customer with incomplete revenue data.
+
+Among dormant Marketplace customers, high-spending repeat buyers contributed approximately **₹62.21 lakh** in observed revenue, while high-spending one-time buyers contributed approximately **₹54.22 lakh**.
+
+### Product Performance
+
+- T-Shirt generated the highest estimated gross profit at approximately ₹33.13 lakh.
+- Fashion contributed 25.15% of delivered revenue.
+- Sports recorded an estimated gross margin of 42.76%.
 
 ## Business Recommendations
 
-- Prioritize high-spending dormant customers for targeted win-back campaigns.
-- Encourage high-spending one-time buyers to make a second purchase through relevant product recommendations.
-- Investigate Marketplace customer purchasing behaviour to understand potential retention issues.
-- Monitor reactivation rate, incremental revenue and 90-day retention to evaluate campaign effectiveness.
+1. **Improve Marketplace Retention:** Investigate the reasons behind low repeat purchasing and develop targeted retention campaigns.
+2. **Prioritize High-Spending One-Time Buyers:** Encourage a second purchase through relevant product recommendations, personalized offers, and follow-up campaigns.
+3. **Retain High-Spending Repeat Buyers:** Use loyalty initiatives and personalized engagement to protect valuable customer relationships.
+4. **Improve Customer Experience:** Investigate Marketplace returns, delivery issues, and product-related complaints to identify potential barriers to repeat purchases.
+5. **Monitor Product Profitability:** Evaluate products using both revenue and estimated gross profit rather than sales volume alone.
 
-## Important Analytical Definitions & Limitations
+## Analytical Definitions & Limitations
 
-- Delivered sales revenue is calculated using delivered order items and excludes non-delivered orders.
-- Dormant customers are defined as customers with more than 180 days since their last delivered purchase, measured relative to the dataset observation date.
-- Customer segmentation thresholds are rule-based and descriptive, not predictive churn classifications.
-- Estimated gross profit uses current product unit costs and should not be interpreted as audited historical profit.
-- Customers may purchase through multiple sales channels; channel-level customer counts are not necessarily mutually exclusive.
-- Revenue contribution is based on complete recorded revenue. Missing revenue is not treated as zero.
+- **Delivered Sales Revenue:** Calculated using `line_revenue` from delivered order items. Cancelled and other non-delivered orders are excluded. Shipping, taxes, refunds, and accounting adjustments are not included in this revenue measure.
+- **Repeat Customer Rate:** The percentage of customers with more than one observed delivered order within the analyzed data. Customers may appear in more than one sales channel, so channel-level customer counts are not mutually exclusive.
+- **Dormant Customers:** Customers whose last delivered purchase was more than 180 days before the dataset's observation date. This is a descriptive classification, not a predictive churn model.
+- **RFM Segmentation:** A heuristic segmentation approach based on recency, frequency, and monetary value. Segment thresholds are analytical rules, not statistically trained predictions.
+- **Estimated Gross Profit:** Calculated as line revenue minus estimated product cost using the available product unit cost. This is an estimate, not audited historical profit.
+- **Data Limitations:** Missing or incomplete records may affect certain customer-level calculations. Missing revenue is not automatically treated as zero.
 
-## Project Structure
+## Repository Structure
 
 ```text
 Ecommerce-Analytics-SQL-PowerBI/
 │
-├── Python/
-│   ├── Data_Cleaning/
-│   └── Exploratory_Data_Analysis/
+├── Ecommerce_Analytics_Raw_&_Cleaned_datasets/
+│   ├── customers.csv
+│   ├── order_items.csv
+│   ├── orders.csv
+│   ├── payments.csv
+│   ├── products.csv
+│   ├── returns.csv
+│   └── Cleanded_Datasets/
+│       ├── customers.csv
+│       ├── order_items.csv
+│       ├── orders.csv
+│       ├── payments.csv
+│       ├── products.csv
+│       └── returns.csv
 │
-├── SQL/
-│   ├── EcommerceAnalytics_All_Queries_Corrected.sql
-│   └── SQL_Views/
+├── power_bi/
+│   ├── sales_performance.png
+│   ├── Sales_Seasonality.png
+│   ├── Product_performance.png
+│   ├── Customer_Segment_&_Loyalty.png
+│   └── sales_trend_dashboard/
+│       └── Sales Trend Dashboard.pbix
 │
-├── PowerBI/
-│   ├── Ecommerce_Analytics_Dashboard.pbix
-│   └── Dashboard_Screenshots/
-│
-├── Dataset/
-│
+├── Data Quality Assessment and Data Validation.ipynb
+├── EcommerceAnalytics_All_Queries_Corrected.sql
+├── vw.customerAnalytics.sql
 └── README.md
 ```
 
-*Note: The folder structure above is the planned organization. Update filenames and folders to match the actual uploaded files.*
-
 ## Conclusion
 
-This project demonstrates an end-to-end data analytics workflow using Python, Microsoft SQL Server and Power BI. It converts raw e-commerce data into meaningful business insights, helping identify sales
+This project demonstrates an end-to-end data analytics workflow, combining Python-based data preparation and exploratory analysis, SQL Server querying and analytical views, and Power BI dashboard development.
+
+The analysis highlights sales trends, product performance, and customer retention challenges, particularly within the Marketplace channel. These findings provide a foundation for targeted retention strategies and more informed business decisions.
