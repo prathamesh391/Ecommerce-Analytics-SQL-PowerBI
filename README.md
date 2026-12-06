@@ -49,12 +49,12 @@ The project covers data quality assessment, data cleaning, exploratory data anal
 
 ### 4. Power BI Dashboard Development
 
-Developed a Power BI report containing four analytical pages:
+Developed an interactive Power BI report consisting of four analytical pages:
 
-- **Sales Performance Dashboard:** Overall sales performance and key business metrics.
-- **Sales Seasonality Analysis:** Sales trends and comparisons across time periods.
-- **Product Performance Dashboard:** Product and category-level performance.
-- **Customer Segmentation & Loyalty:** Customer segments, purchasing behavior, and retention analysis.
+- **Sales Performance Dashboard:** Analyzes overall sales performance and key business metrics.
+- **Sales Seasonality Analysis:** Examines sales trends and year-over-year performance across time periods.
+- **Product Performance Dashboard:** Evaluates product and category-level sales and profitability.
+- **Customer Segmentation & Loyalty:** Analyzes customer segments, purchasing behavior, and retention patterns.
 
 ## Key Business Findings
 
