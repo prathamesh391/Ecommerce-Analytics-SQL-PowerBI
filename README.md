@@ -56,6 +56,28 @@ Developed an interactive Power BI report consisting of four analytical pages:
 - **Product Performance Dashboard:** Evaluates product and category-level sales and profitability.
 - **Customer Segmentation & Loyalty:** Analyzes customer segments, purchasing behavior, and retention patterns.
 
+  
+## Power BI Dashboard Preview
+
+### 1. Sales Performance Dashboard
+
+![Sales Performance Dashboard](power_bi/sales_performance.png)
+
+### 2. Sales Seasonality Analysis
+
+![Sales Seasonality Analysis](power_bi/Sales_Seasonality.png)
+
+### 3. Product Performance Dashboard
+
+![Product Performance Dashboard](power_bi/Product_performance.png)
+
+### 4. Customer Segmentation & Loyalty
+
+![Customer Segmentation and Loyalty Dashboard](power_bi/Customer_Segment_%26_Loyalty.png)
+
+**Interactive Power BI Report:** [Download Sales Trend Dashboard.pbix](power_bi/sales_trend_dashboard/Sales%20Trend%20Dashboard.pbix)
+
+
 ## Key Business Findings
 
 ### Sales Performance
