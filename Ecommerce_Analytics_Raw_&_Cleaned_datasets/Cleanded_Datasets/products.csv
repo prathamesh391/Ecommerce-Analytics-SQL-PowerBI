@@ -1,0 +1,26 @@
+product_id,product_name,category,list_price,unit_cost,product_status
+P0001,Headphones,Electronics,4636,2888,Active
+P0002,Smartphone,Electronics,10694,6287,Discontinued
+P0003,Keyboard,Electronics,11273,5564,Active
+P0004,Mouse,Electronics,12220,7289,Active
+P0005,Smartwatch,Electronics,3015,1688,Active
+P0006,T-Shirt,Fashion,17946,9025,Active
+P0007,Jeans,Fashion,8787,3962,Discontinued
+P0008,Sneakers,Fashion,15413,10487,Active
+P0009,Jacket,Fashion,9727,5435,Active
+P0010,Backpack,Fashion,13421,7678,Active
+P0011,Mixer,Home,2050,1255,Active
+P0012,Lamp,Home,16642,8270,Active
+P0013,Bedsheet,Home,1585,852,Active
+P0014,Cookware,Home,14402,7957,Active
+P0015,Chair,Home,14032,9807,Active
+P0016,Face Wash,Beauty,16602,8918,Active
+P0017,Moisturizer,Beauty,9765,6822,Active
+P0018,Shampoo,Beauty,1578,1027,Active
+P0019,Perfume,Beauty,2778,1264,Active
+P0020,Sunscreen,Beauty,7070,4170,Discontinued
+P0021,Yoga Mat,Sports,11512,5444,Active
+P0022,Dumbbells,Sports,12443,6384,Active
+P0023,Cricket Bat,Sports,8949,4449,Active
+P0024,Football,Sports,12897,7045,Active
+P0025,Running Shoes,Sports,12128,7663,Discontinued
