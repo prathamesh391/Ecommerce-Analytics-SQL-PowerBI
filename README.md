@@ -211,10 +211,10 @@ Ecommerce-Analytics-SQL-PowerBI/
 │       └── returns.csv
 │
 ├── power_bi/
-│   ├── sales_performance(2).png
-│   ├── sales_seasonality2.png
-│   ├── product_performance2.png
-│   ├── customer_segment_&_loyalty2.png
+│   ├── sales_performance (2).png
+│   ├── Sales_Seasonality2.png
+│   ├── Product_performance2.png
+│   ├── Customer_Segment_&_Loyalty2.png
 │   └── sales_trend_dashboard/
 │       └── Sales Trend Dashboard.pbix
 │
