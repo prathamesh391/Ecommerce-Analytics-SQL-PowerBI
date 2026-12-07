@@ -61,21 +61,22 @@ Developed an interactive Power BI report consisting of four analytical pages:
 
 ## Power BI Dashboard Preview
 
+
 ### 1. Sales Performance Dashboard
 
-![Sales Performance Dashboard](power_bi/sales_performance%282%29.png)
+![Sales Performance Dashboard](power_bi/sales_performance%20%282%29.png)
 
 ### 2. Sales Seasonality Analysis
 
-![Sales Seasonality Analysis](power_bi/sales_seasonality2.png)
+![Sales Seasonality Analysis](power_bi/Sales_Seasonality2.png)
 
 ### 3. Product Performance Dashboard
 
-![Product Performance Dashboard](power_bi/product_performance2.png)
+![Product Performance Dashboard](power_bi/Product_performance2.png)
 
 ### 4. Customer Segmentation & Loyalty
 
-![Customer Segmentation & Loyalty](power_bi/customer_segment_%26_loyalty2.png)
+![Customer Segmentation & Loyalty](power_bi/Customer_Segment_%26_Loyalty2.png)
 
 **Interactive Power BI Report:** [Download Sales Trend Dashboard.pbix](power_bi/sales_trend_dashboard/Sales%20Trend%20Dashboard.pbix)
 
