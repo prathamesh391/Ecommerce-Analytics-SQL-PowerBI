@@ -5,7 +5,7 @@
 
 =====================================================================*/
 
-USE EcommerceAnalytics_Test;
+USE EcommerceAnalytics;
 GO
 /*=====================================================================
   01. SALES CHANNEL PERFORMANCE
