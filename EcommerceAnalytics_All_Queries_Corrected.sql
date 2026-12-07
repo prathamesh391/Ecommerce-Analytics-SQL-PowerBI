@@ -5,9 +5,8 @@
 
 =====================================================================*/
 
-USE EcommerceAnalytics;
+USE EcommerceAnalytics_Test;
 GO
-
 /*=====================================================================
   01. SALES CHANNEL PERFORMANCE
   Questions:
@@ -961,17 +960,15 @@ GO
   11. MONTHLY SALES PERFORMANCE + MOM / YOY GROWTH
   One row per calendar month.
 =====================================================================*/
-;WITH monthly_sales AS
+
+;WITH order_level AS
 (
     SELECT
         DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
             AS sales_month,
-        SUM(oi.line_revenue) AS total_delivered_revenue,
-        COUNT(DISTINCT o.order_id) AS total_delivered_orders,
+        o.order_id,
+        SUM(oi.line_revenue) AS available_order_revenue,
         SUM(oi.quantity) AS total_units_sold,
-        1.0 * SUM(oi.line_revenue)
-            / NULLIF(COUNT(DISTINCT o.order_id), 0)
-            AS average_order_value,
         COUNT(CASE WHEN oi.line_revenue IS NULL THEN 1 END)
             AS missing_revenue_lines,
         COUNT(CASE WHEN oi.quantity IS NULL THEN 1 END)
@@ -980,7 +977,50 @@ GO
     INNER JOIN dbo.order_items AS oi
         ON o.order_id = oi.order_id
     WHERE o.order_status = 'Delivered'
-    GROUP BY DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
+    GROUP BY
+        DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1),
+        o.order_id
+),
+monthly_sales AS
+(
+    SELECT
+        sales_month,
+
+        SUM(available_order_revenue) AS total_delivered_revenue,
+
+        COUNT(*) AS total_delivered_orders,
+
+        SUM(total_units_sold) AS total_units_sold,
+
+        1.0 * SUM(available_order_revenue)
+            / NULLIF(COUNT(*), 0)
+            AS available_revenue_per_order,
+
+        COUNT(CASE
+            WHEN missing_revenue_lines = 0 THEN 1
+        END) AS complete_revenue_orders,
+
+        SUM(CASE
+            WHEN missing_revenue_lines = 0
+            THEN available_order_revenue
+        END) AS complete_order_revenue,
+
+        1.0 * SUM(CASE
+            WHEN missing_revenue_lines = 0
+            THEN available_order_revenue
+        END)
+            / NULLIF(
+                COUNT(CASE
+                    WHEN missing_revenue_lines = 0 THEN 1
+                END), 0
+            ) AS complete_order_aov,
+
+        SUM(missing_revenue_lines) AS missing_revenue_lines,
+
+        SUM(missing_quantity_lines) AS missing_quantity_lines
+
+    FROM order_level
+    GROUP BY sales_month
 ),
 monthly_lagged AS
 (
@@ -989,53 +1029,87 @@ monthly_lagged AS
         total_delivered_revenue,
         total_delivered_orders,
         total_units_sold,
-        average_order_value,
+        available_revenue_per_order,
+        complete_revenue_orders,
+        complete_order_revenue,
+        complete_order_aov,
         missing_revenue_lines,
         missing_quantity_lines,
-        LAG(total_delivered_revenue, 1) OVER (ORDER BY sales_month)
-            AS previous_month_revenue,
-        LAG(total_delivered_orders, 1) OVER (ORDER BY sales_month)
-            AS previous_month_orders,
-        LAG(total_units_sold, 1) OVER (ORDER BY sales_month)
-            AS previous_month_units,
-        LAG(average_order_value, 1) OVER (ORDER BY sales_month)
-            AS previous_month_aov,
-        LAG(total_delivered_revenue, 12) OVER (ORDER BY sales_month)
-            AS previous_year_revenue,
-        LAG(total_delivered_orders, 12) OVER (ORDER BY sales_month)
-            AS previous_year_orders,
-        LAG(average_order_value, 12) OVER (ORDER BY sales_month)
-            AS previous_year_aov
+
+        LAG(total_delivered_revenue, 1)
+            OVER (ORDER BY sales_month) AS previous_month_revenue,
+
+        LAG(total_delivered_orders, 1)
+            OVER (ORDER BY sales_month) AS previous_month_orders,
+
+        LAG(total_units_sold, 1)
+            OVER (ORDER BY sales_month) AS previous_month_units,
+
+        LAG(available_revenue_per_order, 1)
+            OVER (ORDER BY sales_month) AS previous_month_available_aov,
+
+        LAG(complete_order_aov, 1)
+            OVER (ORDER BY sales_month) AS previous_month_complete_aov,
+
+        LAG(total_delivered_revenue, 12)
+            OVER (ORDER BY sales_month) AS previous_year_revenue,
+
+        LAG(total_delivered_orders, 12)
+            OVER (ORDER BY sales_month) AS previous_year_orders,
+
+        LAG(available_revenue_per_order, 12)
+            OVER (ORDER BY sales_month) AS previous_year_available_aov,
+
+        LAG(complete_order_aov, 12)
+            OVER (ORDER BY sales_month) AS previous_year_complete_aov
+
     FROM monthly_sales
 ),
 monthly_growth AS
 (
     SELECT
         *,
+
         ROUND(
             100.0 * (total_delivered_revenue - previous_month_revenue)
             / NULLIF(previous_month_revenue, 0), 2
         ) AS mom_revenue_growth,
+
         ROUND(
             100.0 * (total_delivered_orders - previous_month_orders)
             / NULLIF(previous_month_orders, 0), 2
         ) AS mom_order_growth,
+
         ROUND(
-            100.0 * (average_order_value - previous_month_aov)
-            / NULLIF(previous_month_aov, 0), 2
-        ) AS mom_aov_growth,
+            100.0 * (available_revenue_per_order - previous_month_available_aov)
+            / NULLIF(previous_month_available_aov, 0), 2
+        ) AS mom_available_aov_growth,
+
+        ROUND(
+            100.0 * (complete_order_aov - previous_month_complete_aov)
+            / NULLIF(previous_month_complete_aov, 0), 2
+        ) AS mom_complete_aov_growth,
+
         ROUND(
             100.0 * (total_delivered_revenue - previous_year_revenue)
             / NULLIF(previous_year_revenue, 0), 2
         ) AS yoy_revenue_growth,
+
         ROUND(
             100.0 * (total_delivered_orders - previous_year_orders)
             / NULLIF(previous_year_orders, 0), 2
         ) AS yoy_order_growth,
+
         ROUND(
-            100.0 * (average_order_value - previous_year_aov)
-            / NULLIF(previous_year_aov, 0), 2
-        ) AS yoy_aov_growth
+            100.0 * (available_revenue_per_order - previous_year_available_aov)
+            / NULLIF(previous_year_available_aov, 0), 2
+        ) AS yoy_available_aov_growth,
+
+        ROUND(
+            100.0 * (complete_order_aov - previous_year_complete_aov)
+            / NULLIF(previous_year_complete_aov, 0), 2
+        ) AS yoy_complete_aov_growth
+
     FROM monthly_lagged
 )
 SELECT
@@ -1043,41 +1117,56 @@ SELECT
     total_delivered_revenue,
     total_delivered_orders,
     total_units_sold,
-    ROUND(average_order_value, 2) AS average_order_value,
+
+    ROUND(available_revenue_per_order, 2)
+        AS available_revenue_per_order,
+
+    complete_revenue_orders,
+    complete_order_revenue,
+    ROUND(complete_order_aov, 2) AS complete_order_aov,
+
     previous_month_revenue,
     previous_month_orders,
     previous_month_units,
-    previous_month_aov,
+    previous_month_available_aov,
+    previous_month_complete_aov,
+
     previous_year_revenue,
     previous_year_orders,
-    previous_year_aov,
+    previous_year_available_aov,
+    previous_year_complete_aov,
+
     mom_revenue_growth,
     mom_order_growth,
-    mom_aov_growth,
+    mom_available_aov_growth,
+    mom_complete_aov_growth,
+
     yoy_revenue_growth,
     yoy_order_growth,
-    yoy_aov_growth,
+    yoy_available_aov_growth,
+    yoy_complete_aov_growth,
+
     missing_revenue_lines,
     missing_quantity_lines
+
 FROM monthly_growth
 ORDER BY sales_month;
 GO
+
 
 /*=====================================================================
   12. SEASONALITY ANALYSIS
   Calendar-month averages and weighted AOV across available years.
 =====================================================================*/
-;WITH monthly_sales AS
+
+;WITH order_level AS
 (
     SELECT
         DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
             AS sales_month,
-        SUM(oi.line_revenue) AS total_delivered_revenue,
-        COUNT(DISTINCT o.order_id) AS total_delivered_orders,
+        o.order_id,
+        SUM(oi.line_revenue) AS available_order_revenue,
         SUM(oi.quantity) AS total_units_sold,
-        1.0 * SUM(oi.line_revenue)
-            / NULLIF(COUNT(DISTINCT o.order_id), 0)
-            AS average_order_value,
         COUNT(CASE WHEN oi.line_revenue IS NULL THEN 1 END)
             AS missing_revenue_lines,
         COUNT(CASE WHEN oi.quantity IS NULL THEN 1 END)
@@ -1086,21 +1175,59 @@ GO
     INNER JOIN dbo.order_items AS oi
         ON o.order_id = oi.order_id
     WHERE o.order_status = 'Delivered'
-    GROUP BY DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
+    GROUP BY
+        DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1),
+        o.order_id
+),
+monthly_sales AS
+(
+    SELECT
+        sales_month,
+        SUM(available_order_revenue) AS total_delivered_revenue,
+        COUNT(*) AS total_delivered_orders,
+        SUM(total_units_sold) AS total_units_sold,
+
+        COUNT(CASE
+            WHEN missing_revenue_lines = 0 THEN 1
+        END) AS complete_revenue_orders,
+
+        SUM(CASE
+            WHEN missing_revenue_lines = 0
+            THEN available_order_revenue
+        END) AS complete_order_revenue,
+
+        SUM(missing_revenue_lines) AS missing_revenue_lines,
+        SUM(missing_quantity_lines) AS missing_quantity_lines
+
+    FROM order_level
+    GROUP BY sales_month
 ),
 monthly_seasonality AS
 (
     SELECT
         MONTH(sales_month) AS month_number,
         COUNT(*) AS observation_count,
+
         AVG(total_delivered_revenue) AS avg_monthly_revenue,
         AVG(1.0 * total_delivered_orders) AS avg_monthly_orders,
         AVG(1.0 * total_units_sold) AS avg_monthly_units_sold,
+
         1.0 * SUM(total_delivered_revenue)
             / NULLIF(SUM(total_delivered_orders), 0)
-            AS weighted_avg_aov,
-        AVG(1.0 * missing_revenue_lines) AS avg_missing_revenue_lines,
-        AVG(1.0 * missing_quantity_lines) AS avg_missing_quantity_lines
+            AS weighted_available_revenue_per_order,
+
+        SUM(complete_revenue_orders) AS total_complete_revenue_orders,
+
+        1.0 * SUM(complete_order_revenue)
+            / NULLIF(SUM(complete_revenue_orders), 0)
+            AS weighted_complete_order_aov,
+
+        AVG(1.0 * missing_revenue_lines)
+            AS avg_missing_revenue_lines,
+
+        AVG(1.0 * missing_quantity_lines)
+            AS avg_missing_quantity_lines
+
     FROM monthly_sales
     GROUP BY MONTH(sales_month)
 ),
@@ -1112,47 +1239,67 @@ ranked_months AS
         avg_monthly_revenue,
         avg_monthly_orders,
         avg_monthly_units_sold,
-        weighted_avg_aov,
+        weighted_available_revenue_per_order,
+        total_complete_revenue_orders,
+        weighted_complete_order_aov,
         avg_missing_revenue_lines,
         avg_missing_quantity_lines,
+
         RANK() OVER (ORDER BY avg_monthly_revenue DESC)
             AS highest_revenue_rank,
+
         RANK() OVER (ORDER BY avg_monthly_revenue ASC)
             AS lowest_revenue_rank
+
     FROM monthly_seasonality
 )
 SELECT
     month_number,
-    DATENAME(MONTH, DATEFROMPARTS(2000, month_number, 1)) AS month_name,
+    DATENAME(MONTH, DATEFROMPARTS(2000, month_number, 1))
+        AS month_name,
+
     observation_count,
+
     ROUND(avg_monthly_revenue, 2) AS avg_monthly_revenue,
     ROUND(avg_monthly_orders, 2) AS avg_monthly_orders,
     ROUND(avg_monthly_units_sold, 2) AS avg_monthly_units_sold,
-    ROUND(weighted_avg_aov, 2) AS weighted_avg_aov,
+
+    ROUND(weighted_available_revenue_per_order, 2)
+        AS weighted_available_revenue_per_order,
+
+    total_complete_revenue_orders,
+
+    ROUND(weighted_complete_order_aov, 2)
+        AS weighted_complete_order_aov,
+
     highest_revenue_rank,
     lowest_revenue_rank,
-    ROUND(avg_missing_revenue_lines, 2) AS avg_missing_revenue_lines,
-    ROUND(avg_missing_quantity_lines, 2) AS avg_missing_quantity_lines
+
+    ROUND(avg_missing_revenue_lines, 2)
+        AS avg_missing_revenue_lines,
+
+    ROUND(avg_missing_quantity_lines, 2)
+        AS avg_missing_quantity_lines
+
 FROM ranked_months
 ORDER BY highest_revenue_rank, month_number;
 GO
+
 
 /*=====================================================================
   13. FINAL CONSOLIDATED SALES TREND DATASET FOR POWER BI
   Grain: one row per observed calendar month.
   Adds seasonal calendar-month attributes to monthly MoM / YoY data.
 =====================================================================*/
-;WITH monthly_sales AS
+
+;WITH order_level AS
 (
     SELECT
         DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
             AS sales_month,
-        SUM(oi.line_revenue) AS total_delivered_revenue,
-        COUNT(DISTINCT o.order_id) AS total_delivered_orders,
+        o.order_id,
+        SUM(oi.line_revenue) AS available_order_revenue,
         SUM(oi.quantity) AS total_units_sold,
-        1.0 * SUM(oi.line_revenue)
-            / NULLIF(COUNT(DISTINCT o.order_id), 0)
-            AS average_order_value,
         COUNT(CASE WHEN oi.line_revenue IS NULL THEN 1 END)
             AS missing_revenue_lines,
         COUNT(CASE WHEN oi.quantity IS NULL THEN 1 END)
@@ -1161,62 +1308,124 @@ GO
     INNER JOIN dbo.order_items AS oi
         ON o.order_id = oi.order_id
     WHERE o.order_status = 'Delivered'
-    GROUP BY DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1)
+    GROUP BY
+        DATEFROMPARTS(YEAR(o.order_date), MONTH(o.order_date), 1),
+        o.order_id
+),
+monthly_sales AS
+(
+    SELECT
+        sales_month,
+        SUM(available_order_revenue) AS total_delivered_revenue,
+        COUNT(*) AS total_delivered_orders,
+        SUM(total_units_sold) AS total_units_sold,
+
+        1.0 * SUM(available_order_revenue)
+            / NULLIF(COUNT(*), 0) AS average_order_value,
+
+        COUNT(CASE
+            WHEN missing_revenue_lines = 0 THEN 1
+        END) AS complete_revenue_orders,
+
+        SUM(CASE
+            WHEN missing_revenue_lines = 0
+            THEN available_order_revenue
+        END) AS complete_order_revenue,
+
+        1.0 * SUM(CASE
+            WHEN missing_revenue_lines = 0
+            THEN available_order_revenue
+        END)
+            / NULLIF(
+                COUNT(CASE
+                    WHEN missing_revenue_lines = 0 THEN 1
+                END), 0
+            ) AS complete_order_aov,
+
+        SUM(missing_revenue_lines) AS missing_revenue_lines,
+        SUM(missing_quantity_lines) AS missing_quantity_lines
+
+    FROM order_level
+    GROUP BY sales_month
 ),
 monthly_lagged AS
 (
     SELECT
-        sales_month,
-        total_delivered_revenue,
-        total_delivered_orders,
-        total_units_sold,
-        average_order_value,
-        missing_revenue_lines,
-        missing_quantity_lines,
-        LAG(total_delivered_revenue, 1) OVER (ORDER BY sales_month)
-            AS previous_month_revenue,
-        LAG(total_delivered_orders, 1) OVER (ORDER BY sales_month)
-            AS previous_month_orders,
-        LAG(total_units_sold, 1) OVER (ORDER BY sales_month)
-            AS previous_month_units,
-        LAG(average_order_value, 1) OVER (ORDER BY sales_month)
-            AS previous_month_aov,
-        LAG(total_delivered_revenue, 12) OVER (ORDER BY sales_month)
-            AS previous_year_revenue,
-        LAG(total_delivered_orders, 12) OVER (ORDER BY sales_month)
-            AS previous_year_orders,
-        LAG(average_order_value, 12) OVER (ORDER BY sales_month)
-            AS previous_year_aov
+        *,
+        LAG(total_delivered_revenue, 1)
+            OVER (ORDER BY sales_month) AS previous_month_revenue,
+
+        LAG(total_delivered_orders, 1)
+            OVER (ORDER BY sales_month) AS previous_month_orders,
+
+        LAG(total_units_sold, 1)
+            OVER (ORDER BY sales_month) AS previous_month_units,
+
+        LAG(average_order_value, 1)
+            OVER (ORDER BY sales_month) AS previous_month_aov,
+
+        LAG(complete_order_aov, 1)
+            OVER (ORDER BY sales_month) AS previous_month_complete_aov,
+
+        LAG(total_delivered_revenue, 12)
+            OVER (ORDER BY sales_month) AS previous_year_revenue,
+
+        LAG(total_delivered_orders, 12)
+            OVER (ORDER BY sales_month) AS previous_year_orders,
+
+        LAG(average_order_value, 12)
+            OVER (ORDER BY sales_month) AS previous_year_aov,
+
+        LAG(complete_order_aov, 12)
+            OVER (ORDER BY sales_month) AS previous_year_complete_aov
+
     FROM monthly_sales
 ),
 monthly_growth AS
 (
     SELECT
         *,
+
         ROUND(
             100.0 * (total_delivered_revenue - previous_month_revenue)
             / NULLIF(previous_month_revenue, 0), 2
         ) AS mom_revenue_growth,
+
         ROUND(
             100.0 * (total_delivered_orders - previous_month_orders)
             / NULLIF(previous_month_orders, 0), 2
         ) AS mom_order_growth,
+
         ROUND(
             100.0 * (average_order_value - previous_month_aov)
             / NULLIF(previous_month_aov, 0), 2
         ) AS mom_aov_growth,
+
+        ROUND(
+            100.0 * (complete_order_aov - previous_month_complete_aov)
+            / NULLIF(previous_month_complete_aov, 0), 2
+        ) AS mom_complete_aov_growth,
+
         ROUND(
             100.0 * (total_delivered_revenue - previous_year_revenue)
             / NULLIF(previous_year_revenue, 0), 2
         ) AS yoy_revenue_growth,
+
         ROUND(
             100.0 * (total_delivered_orders - previous_year_orders)
             / NULLIF(previous_year_orders, 0), 2
         ) AS yoy_order_growth,
+
         ROUND(
             100.0 * (average_order_value - previous_year_aov)
             / NULLIF(previous_year_aov, 0), 2
-        ) AS yoy_aov_growth
+        ) AS yoy_aov_growth,
+
+        ROUND(
+            100.0 * (complete_order_aov - previous_year_complete_aov)
+            / NULLIF(previous_year_complete_aov, 0), 2
+        ) AS yoy_complete_aov_growth
+
     FROM monthly_lagged
 ),
 monthly_seasonality AS
@@ -1224,32 +1433,40 @@ monthly_seasonality AS
     SELECT
         MONTH(sales_month) AS month_number,
         COUNT(*) AS observation_count,
+
         AVG(total_delivered_revenue) AS avg_monthly_revenue,
         AVG(1.0 * total_delivered_orders) AS avg_monthly_orders,
         AVG(1.0 * total_units_sold) AS avg_monthly_units_sold,
+
         1.0 * SUM(total_delivered_revenue)
             / NULLIF(SUM(total_delivered_orders), 0)
             AS weighted_avg_aov,
-        AVG(1.0 * missing_revenue_lines) AS avg_missing_revenue_lines,
-        AVG(1.0 * missing_quantity_lines) AS avg_missing_quantity_lines
+
+        SUM(complete_revenue_orders) AS total_complete_revenue_orders,
+
+        1.0 * SUM(complete_order_revenue)
+            / NULLIF(SUM(complete_revenue_orders), 0)
+            AS weighted_complete_order_aov,
+
+        AVG(1.0 * missing_revenue_lines)
+            AS avg_missing_revenue_lines,
+
+        AVG(1.0 * missing_quantity_lines)
+            AS avg_missing_quantity_lines
+
     FROM monthly_sales
     GROUP BY MONTH(sales_month)
 ),
 ranked_months AS
 (
     SELECT
-        month_number,
-        observation_count,
-        avg_monthly_revenue,
-        avg_monthly_orders,
-        avg_monthly_units_sold,
-        weighted_avg_aov,
-        avg_missing_revenue_lines,
-        avg_missing_quantity_lines,
+        *,
         RANK() OVER (ORDER BY avg_monthly_revenue DESC)
             AS highest_revenue_rank,
+
         RANK() OVER (ORDER BY avg_monthly_revenue ASC)
             AS lowest_revenue_rank
+
     FROM monthly_seasonality
 )
 SELECT
@@ -1263,27 +1480,34 @@ SELECT
     mg.total_delivered_orders,
     mg.total_units_sold,
     ROUND(mg.average_order_value, 2) AS average_order_value,
+    mg.complete_revenue_orders,
+    mg.complete_order_revenue,
+    ROUND(mg.complete_order_aov, 2) AS complete_order_aov,
 
     -- Previous month values
     mg.previous_month_revenue,
     mg.previous_month_orders,
     mg.previous_month_units,
     mg.previous_month_aov,
+    mg.previous_month_complete_aov,
 
     -- Previous year values
     mg.previous_year_revenue,
     mg.previous_year_orders,
     mg.previous_year_aov,
+    mg.previous_year_complete_aov,
 
     -- MoM growth
     mg.mom_revenue_growth,
     mg.mom_order_growth,
     mg.mom_aov_growth,
+    mg.mom_complete_aov_growth,
 
     -- YoY growth
     mg.yoy_revenue_growth,
     mg.yoy_order_growth,
     mg.yoy_aov_growth,
+    mg.yoy_complete_aov_growth,
 
     -- Data quality
     mg.missing_revenue_lines,
@@ -1295,15 +1519,25 @@ SELECT
     ROUND(rm.avg_monthly_orders, 2) AS avg_monthly_orders,
     ROUND(rm.avg_monthly_units_sold, 2) AS avg_monthly_units_sold,
     ROUND(rm.weighted_avg_aov, 2) AS weighted_avg_aov,
+    rm.total_complete_revenue_orders,
+    ROUND(rm.weighted_complete_order_aov, 2)
+        AS weighted_complete_order_aov,
+
     rm.highest_revenue_rank,
     rm.lowest_revenue_rank,
-    ROUND(rm.avg_missing_revenue_lines, 2) AS avg_missing_revenue_lines,
-    ROUND(rm.avg_missing_quantity_lines, 2) AS avg_missing_quantity_lines
+
+    ROUND(rm.avg_missing_revenue_lines, 2)
+        AS avg_missing_revenue_lines,
+
+    ROUND(rm.avg_missing_quantity_lines, 2)
+        AS avg_missing_quantity_lines
+
 FROM monthly_growth AS mg
 LEFT JOIN ranked_months AS rm
     ON MONTH(mg.sales_month) = rm.month_number
 ORDER BY mg.sales_month;
 GO
+
 
 /*=====================================================================
   END OF SCRIPT
@@ -1327,3 +1561,4 @@ GO
      date as the observation date. This is a dataset-relative date, not
      the current calendar date.
 =====================================================================*/
+
